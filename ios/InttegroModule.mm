@@ -1,6 +1,10 @@
 #import "InttegroModule.h"
 
+#if __has_include(<Inttegro/Inttegro-Swift.h>)
 #import <Inttegro/Inttegro-Swift.h>
+#else
+#import <Inttegro-Swift.h>
+#endif
 #import <React/RCTUtils.h>
 
 @implementation InttegroModule {
