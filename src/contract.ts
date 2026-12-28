@@ -38,6 +38,7 @@ const TELEMETRY_OPERATIONS = new Set([
   'checkout.lookup',
   'checkout.select_amount',
   'checkout.pay',
+  'checkout.stripe_intent',
   'checkout.request_confirmation',
   'checkout.confirm_payment',
 ]);
@@ -270,7 +271,8 @@ export function decodePaymentSheetEvent(payload: string): PaymentSheetEvent {
       if (
         !hasOnlyFields(value, [...EVENT_BASE_FIELDS, 'complete', 'paymentMethod']) ||
         typeof value.complete !== 'boolean' ||
-        (value.paymentMethod !== undefined && value.paymentMethod !== 'mobile_money')
+        (value.paymentMethod !== undefined &&
+          (typeof value.paymentMethod !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(value.paymentMethod)))
       ) {
         break;
       }

@@ -1,6 +1,6 @@
 {
   "name": "@inttegro/react-native",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Inttegro SDK for React Native",
   "type": "module",
   "main": "./lib/index.js",
@@ -8,27 +8,27 @@
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "react-native": "./src/index.ts",
+      "react-native": "./lib/index.js",
       "default": "./lib/index.js"
     },
     "./payment-sheet": {
       "types": "./lib/payment-sheet.d.ts",
-      "react-native": "./src/payment-sheet.ts",
+      "react-native": "./lib/payment-sheet.js",
       "default": "./lib/payment-sheet.js"
     },
     "./events": {
       "types": "./lib/events.d.ts",
-      "react-native": "./src/events.ts",
+      "react-native": "./lib/events.js",
       "default": "./lib/events.js"
     },
     "./telemetry": {
       "types": "./lib/telemetry.d.ts",
-      "react-native": "./src/telemetry.ts",
+      "react-native": "./lib/telemetry.js",
       "default": "./lib/telemetry.js"
     },
     "./types": {
       "types": "./lib/types.d.ts",
-      "react-native": "./src/types.ts",
+      "react-native": "./lib/types.js",
       "default": "./lib/types.js"
     },
     "./package.json": "./package.json"

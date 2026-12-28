@@ -1,0 +1,120 @@
+name: Consumer apps
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Package source
+        required: true
+        type: choice
+        options: [registry, candidate]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-26' || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      SOURCE: ${{ inputs.source || 'candidate' }}
+      COCOAPODS_DISABLE_STATS: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.20.0"
+          package-manager-cache: false
+      - name: Install Android SDK and verified native repository
+        if: matrix.platform == 'android'
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/inttegro/inttegro-sdk-android/releases/download/v0.5.0/inttegro-android-0.5.0-maven.zip -o native.zip
+          echo "a4091b41aa796ef1196842446f24f2849a170a76795c49a67db1194a6e8e83bb  native.zip" | sha256sum -c -
+      - name: Create app and install SDK
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$SOURCE" = registry ]; then
+            package="@inttegro/react-native@$version"
+          else
+            npm ci
+            npm run build
+            package="$RUNNER_TEMP/$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+          fi
+          cd "$RUNNER_TEMP"
+          npx --yes @react-native-community/cli@21.1.2 init CheckoutDemo --version 0.89.1 --skip-install --skip-git-init --pm npm
+          cd CheckoutDemo
+          npm install --save-exact "$package"
+          npm ls "@inttegro/react-native@$version"
+          cat >App.tsx <<'JS'
+          import React from 'react';
+          import {Button} from 'react-native';
+          import {initializePaymentSheet, presentPaymentSheet} from '@inttegro/react-native/payment-sheet';
+          export default function App() {
+            return <Button title="Checkout" onPress={async () => {
+              await initializePaymentSheet({orderId: 'or_example'});
+              await presentPaymentSheet();
+            }} />;
+          }
+          JS
+          npx react-native bundle --platform "${{ matrix.platform }}" --entry-file index.js --dev false --bundle-output "$RUNNER_TEMP/main.bundle" --max-workers 2
+      - name: Build Android APK
+        if: matrix.platform == 'android'
+        run: |
+          cd "$RUNNER_TEMP/CheckoutDemo"
+          unzip -q "$RUNNER_TEMP/native.zip" -d android
+          sed -i 's/minSdkVersion = 24/minSdkVersion = 26/' android/build.gradle
+          cat >>android/build.gradle <<'GRADLE'
+
+          allprojects {
+            repositories {
+              maven {
+                url = rootProject.file("inttegro-maven").toURI()
+                content { includeGroup("com.inttegro") }
+              }
+            }
+          }
+          GRADLE
+          (cd android && ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2)
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          apk = next(Path("android/app/build/outputs/apk/debug").glob("*debug.apk"))
+          with zipfile.ZipFile(apk) as archive:
+              required = {b"Lcom/inttegro/payments/PaymentSheetLauncher;", b"Lcom/inttegro/reactnative/InttegroModule;"}
+              for entry in archive.namelist():
+                  if entry.endswith(".dex"):
+                      data = archive.read(entry)
+                      required = {item for item in required if item not in data}
+              assert not required, required
+          print("Found wrapper and native SDK in", apk)
+          PY
+      - name: Build iOS simulator app
+        if: matrix.platform == 'ios'
+        run: |
+          cd "$RUNNER_TEMP/CheckoutDemo"
+          xcodebuild -version
+          sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/' ios/CheckoutDemo.xcodeproj/project.pbxproj
+          sed -i '' "s/^platform :ios, .*/platform :ios, '16.0'/" ios/Podfile
+          sed -i '' "/target 'CheckoutDemo' do/a\\
+            pod 'Inttegro', :git => 'https://github.com/inttegro/inttegro-sdk-ios.git', :tag => 'v0.5.0'
+          " ios/Podfile
+          (cd ios && pod install)
+          xcodebuild -workspace ios/CheckoutDemo.xcworkspace -scheme CheckoutDemo -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            -quiet build
+          grep -F 'Inttegro (0.5.0)' ios/Podfile.lock
+          grep -F 'v0.5.0' ios/Podfile.lock
+          test -x "ios/build/Build/Products/Debug-iphonesimulator/CheckoutDemo.app/CheckoutDemo"
+          find "ios/build/Build/Products/Debug-iphonesimulator/CheckoutDemo.app" -name 'Inttegro*.bundle' | grep Inttegro

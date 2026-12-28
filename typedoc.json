@@ -27,7 +27,7 @@
   "treatValidationWarningsAsErrors": true,
   "githubPages": true,
   "navigationLinks": {
-    "Studio": "https://studio.inttegro.com/sdks/react-native",
+    "Studio": "https://studio.inttegro.dev/mobile/react-native",
     "GitHub": "https://github.com/inttegro/inttegro-sdk-react-native"
   }
 }

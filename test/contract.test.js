@@ -160,6 +160,18 @@ describe('payment-sheet contract', () => {
     );
   });
 
+  it('decodes method changes without accepting a payment payload', () => {
+    for (const paymentMethod of ['card', 'google_pay', 'apple_pay', 'mobile_money', 'revolut_pay']) {
+      const event = decodePaymentSheetEvent(
+        JSON.stringify({ ...envelope, type: 'change', complete: false, paymentMethod }),
+      );
+      assert.equal(event.paymentMethod, paymentMethod);
+    }
+    assert.throws(() => decodePaymentSheetEvent(JSON.stringify({
+      ...envelope, type: 'change', complete: false, paymentMethod: { id: 'private' },
+    })), /invalid lifecycle event/);
+  });
+
   it('decodes application lifecycle independently of telemetry', () => {
     assert.deepEqual(
       decodePaymentSheetEvent(
@@ -252,5 +264,11 @@ describe('payment-sheet contract', () => {
       }),
     );
     assert.equal(payEvent.operation, 'checkout.pay');
+    const intent = { ...event, name: 'inttegro.request.prepared', operation: 'checkout.stripe_intent' };
+    assert.equal(decodePaymentSheetTelemetryEvent(JSON.stringify(intent)).operation, intent.operation);
+    assert.throws(
+      () => decodePaymentSheetTelemetryEvent(JSON.stringify({ ...intent, client_secret: 'private' })),
+      /invalid telemetry event/,
+    );
   });
 });

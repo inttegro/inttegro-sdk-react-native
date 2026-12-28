@@ -3,6 +3,8 @@
 Create and finalize an Order on your backend, hand its public ID to React
 Native, and present Inttegro's native payment sheet.
 
+Follow the [native installation steps](https://github.com/inttegro/inttegro-sdk-react-native/blob/v0.7.0/README.md#install) before building the app.
+
 ## Choose an entry point
 
 Use responsibility-based imports for new integrations:
@@ -56,12 +58,27 @@ await initializePaymentSheet({
 });
 ```
 
-Do not send an `orderId` in this path. The native sheet first shows the
-authoritative Buy-link choices: product variant, quantity, customer details,
-and—when the price supports it—amount. The sheet gathers payment details
-locally, then Inttegro creates the Order and starts payment together only when
-the payer presses Pay.
-Suggested amounts are shortcuts, not an allow-list.
+Supply exactly one reference. On **Continue**, the SDK prepares a finalized
+Order from the payer's product, quantity, customer details and any selected
+amount. The price sets the allowed range. Suggested amounts are shortcuts.
+The Order can remain unpaid if the customer leaves before **Pay**.
+
+## Choose a payment method
+
+The native sheet shows a ready device wallet
+first, then the preferred and local methods. If they match, the second slot
+shows the next eligible method. In Ghana, Mobile Money precedes Card.
+**More payment methods** reveals the remaining choices.
+
+For a foreign invoice, the customer reviews the GHS debit before approving
+Mobile Money. The invoice keeps its original currency. Customers enter card
+details in the sheet or use the native form for another eligible method.
+Their bank may require 3D Secure or a redirect. The SDK checks the Order
+when the customer returns. Keep payment details and authentication data
+inside the native SDK.
+
+See the [payment sheet screenshots](../README.md#native-payment-sheet-preview)
+and [wallet and return setup](../README.md#native-checkout-setup).
 
 Enabling `showLineItems` offers an Order summary without opening it for the
 payer. If they choose to view the items, the native sheet expands to its

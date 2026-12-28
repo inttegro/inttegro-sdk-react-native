@@ -9,6 +9,11 @@
 
 RCT_EXPORT_MODULE(Inttegro)
 
++ (BOOL)handleStripeReturn:(NSURL *)url
+{
+  return [InttegroPaymentSheetCoordinator handleStripeReturn:url];
+}
+
 + (BOOL)requiresMainQueueSetup
 {
   return YES;

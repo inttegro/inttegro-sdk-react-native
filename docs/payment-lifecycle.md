@@ -43,12 +43,17 @@ Payment-attempt failures can be recoverable. The native sheet displays safe
 guidance and gives the payer another attempt without resolving
 `presentPaymentSheet`.
 
-Confirmation-code entry, provider redirects, device authorization, and Checkout
+Confirmation codes, 3D Secure challenges, bank redirects, device approval and Checkout
 status polling are also native intermediate states. Terminal results are limited
 to completion, customer cancellation, and an unrecoverable SDK failure. After
 Checkout has created an Order, each subsequent event carries the same client-safe
-Order shape used by the web SDK. For a Buy link, that first happens when the payer
-presses Pay; choosing the product, amount, or quantity does not create an Order.
+Order shape used by the web SDK. For a Buy link, Continue prepares the Order and emits
+`orderPrepared` before the customer chooses how to pay.
+
+A `change` event may include `paymentMethod`, the selected type. Use this
+for interface state without recording the payer's payment details. The
+native SDK handles bank callbacks and refreshes the Order. A redirect or a
+successful challenge alone cannot establish that the Order was paid.
 Request correlation and retry timing remain telemetry-only.
 
 ## Reconcile on the backend

@@ -40,3 +40,8 @@ sheet configuration. The native Checkout transport propagates them only while
 telemetry is enabled. Set `enabled` to `false` to disable both diagnostics and
 trace-header propagation, and remove the subscription when the host screen
 unmounts.
+
+Keep payment method IDs, confirmation and authentication tokens, secrets
+and challenge responses out of logs, traces and analytics.
+Use the diagnostic stream for correlation instead of recording entire
+lifecycle events.

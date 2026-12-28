@@ -75,13 +75,17 @@ export interface PaymentSheetFeatures {
  * Configuration stored for the next native payment-sheet presentation.
  *
  * Provide either the `orderId` returned by a merchant backend after it finalizes
- * an Order, or a `purchaseIntentId` whose Order is created only when the payer
- * submits payment. Never pass a merchant API key into a mobile app.
+ * an Order, or a `purchaseIntentId` whose Order is prepared when the payer
+ * continues to payment selection. Never pass a merchant API key into a mobile app.
+ *
+ * The native SDK collects cards and handles 3D Secure for direct and Merchant of
+ * Record payments. Configure wallets in the host app. Keep payment details,
+ * authentication tokens and secrets out of framework callbacks and logs.
  */
 export type PaymentSheetConfiguration = {
   /** Visible payment-sheet title. Defaults to `Payment`. */
   title?: string;
-  /** Absolute deep link that resumes the application after external steps. */
+  /** Merchant return URL. Register the iOS payment return scheme separately in the host app. */
   returnURL?: string;
   /** Optional native appearance overrides. */
   appearance?: PaymentSheetAppearance;
@@ -97,20 +101,21 @@ export type PaymentSheetConfiguration = {
     }
   | {
       orderId?: never;
-      /** Client-safe Buy link whose choices remain local until payment is submitted. */
+      /** Public Buy link ID. Continue prepares an Order before the payer chooses a method. */
       purchaseIntentId: string;
     }
 );
 
-/** Money in an ISO 4217 currency's minor unit. */
+/** Amount in the invoice currency, expressed in its smallest unit. */
 export interface CheckoutMoney {
-  /** Amount in the currency's minor unit. */
   value: number;
-  /** Three-letter ISO 4217 currency code. */
   currency: string;
 }
 
-/** Client-safe Order snapshot attached to Checkout lifecycle events. */
+/**
+ * Public Order snapshot for the current checkout. Verify the paid state and
+ * expected total on the merchant backend before fulfilling the Order.
+ */
 export interface CheckoutOrder {
   id: string;
   status:
@@ -133,13 +138,13 @@ export interface CheckoutOrder {
   documents: { invoiceUrl?: string; receiptUrl?: string };
 }
 
-/** Safe description of the next action required from the customer. */
+/** Customer action handled by the native sheet, including any bank approval. */
 export interface CheckoutAction {
   type: 'confirmation' | 'authorization' | 'redirect';
   expiresAt?: Date;
 }
 
-/** Sanitized reason a Checkout lifecycle operation failed. */
+/** Customer-safe failure details. A recoverable failure allows another attempt. */
 export interface CheckoutFailure {
   code: string;
   message: string;
@@ -161,14 +166,10 @@ export type PaymentSheetEventType =
   | 'failed';
 
 /**
- * A typed lifecycle event for application UI, analytics, and coordination.
- *
- * `paymentAttemptFailed` is recoverable: the native sheet remains responsible
- * for displaying the failure and offering a retry.
- * Terminal application behavior belongs in the `PaymentSheetResult` returned
- * by `presentPaymentSheet`.
+ * Timing and ordering fields shared by all events in one presentation.
+ * @inline
  */
-export interface PaymentSheetEventBase {
+interface PaymentSheetEventBase {
   /** Random identifier shared by events from one sheet presentation. */
   flowId: string;
   /** Monotonically increasing event order within the flow. */
@@ -178,17 +179,19 @@ export interface PaymentSheetEventBase {
 }
 
 /**
- * One ordered application-facing transition from a Checkout presentation.
- *
- * Recoverable collection failures use `paymentAttemptFailed` and leave the
- * native sheet open so the customer can retry.
+ * A lifecycle transition for the host interface. A `change` event can name
+ * the selected method type. The native SDK keeps payment details private.
+ * On a Buy link, `orderPrepared` identifies the Order created on Continue.
+ * After `paymentAttemptFailed` the payer can retry in the open sheet.
+ * Use the {@link PaymentSheetResult} for terminal application behavior.
  */
 export type PaymentSheetEvent =
   | (PaymentSheetEventBase & { type: 'presented' | 'ready' })
   | (PaymentSheetEventBase & {
       type: 'change';
       complete: boolean;
-      paymentMethod?: 'mobile_money';
+      /** Method type, for example card or apple_pay. Never a saved instrument ID. */
+      paymentMethod?: string;
     })
   | (PaymentSheetEventBase & {
       type:
@@ -266,6 +269,7 @@ export interface PaymentSheetTelemetryEvent {
     | 'checkout.lookup'
     | 'checkout.select_amount'
     | 'checkout.pay'
+    | 'checkout.stripe_intent'
     | 'checkout.request_confirmation'
     | 'checkout.confirm_payment';
   /** HTTP response status when one was received. */
