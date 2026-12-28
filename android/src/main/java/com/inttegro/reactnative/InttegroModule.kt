@@ -61,7 +61,7 @@ class InttegroModule(
         }
 
         UiThreadUtil.runOnUiThread {
-            val activity = currentActivity
+            val activity = reactApplicationContext.currentActivity
             if (activity == null) {
                 promise.reject(
                     "presentation_unavailable",

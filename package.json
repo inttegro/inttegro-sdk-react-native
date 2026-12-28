@@ -91,5 +91,11 @@
         "Inttegro": "InttegroModule"
       }
     }
+  },
+  "overrides": {
+    "typedoc": {
+      "minimatch": "11.0.28",
+      "markdown-it": "14.4.1"
+    }
   }
 }
