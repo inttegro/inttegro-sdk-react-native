@@ -10,6 +10,10 @@ on:
         required: true
         type: choice
         options: [registry, candidate]
+      apple_silicon:
+        description: Use an Apple silicon runner for iOS
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: [android, ios]
-    runs-on: ${{ matrix.platform == 'ios' && 'macos-26' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.platform == 'android' && 'ubuntu-latest' || (inputs.apple_silicon && 'macos-26' || 'macos-26-intel') }}
     timeout-minutes: 45
     env:
       SOURCE: ${{ inputs.source || 'candidate' }}
@@ -112,7 +116,7 @@ jobs:
           (cd ios && pod install)
           xcodebuild -workspace ios/CheckoutDemo.xcworkspace -scheme CheckoutDemo -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
             -quiet build
           grep -F 'Inttegro (0.5.0)' ios/Podfile.lock
           grep -F 'v0.5.0' ios/Podfile.lock
