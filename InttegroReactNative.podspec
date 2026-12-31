@@ -17,7 +17,7 @@ Pod::Spec.new do |spec|
   spec.ios.deployment_target = '16.0'
   spec.requires_arc = true
 
-  spec.dependency 'Inttegro', '0.5.0'
+  spec.dependency 'Inttegro', '0.5.1'
   # CocoaPods places a Swift static library's generated header outside Headers/Public.
   spec.pod_target_xcconfig = {
     'HEADER_SEARCH_PATHS' => '$(inherited) "$(PODS_CONFIGURATION_BUILD_DIR)/Inttegro/Swift Compatibility Header"',

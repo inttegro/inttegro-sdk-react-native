@@ -269,6 +269,7 @@ export interface PaymentSheetTelemetryEvent {
     | 'checkout.lookup'
     | 'checkout.select_amount'
     | 'checkout.pay'
+    | 'checkout.payment_credentials'
     | 'checkout.stripe_intent'
     | 'checkout.request_confirmation'
     | 'checkout.confirm_payment';

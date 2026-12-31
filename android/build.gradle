@@ -9,7 +9,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'com.facebook.react'
 
-def inttegroNativeVersion = findProperty('inttegroNativeVersion') ?: '0.5.0'
+def inttegroNativeVersion = findProperty('inttegroNativeVersion') ?: '0.5.1'
 
 android {
   namespace 'com.inttegro.reactnative'

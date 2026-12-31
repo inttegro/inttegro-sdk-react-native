@@ -1,6 +1,6 @@
 # Inttegro React Native
 
-[API reference](https://react-native.inttegro.dev/v0.7.0/) ·
+[API reference](https://react-native.inttegro.dev/v0.7.1/) ·
 [Studio guide](https://studio.inttegro.dev/mobile/react-native)
 
 Typed React Native facade for Inttegro's native payment sheet. The sheet offers
@@ -12,7 +12,7 @@ SDK checks the Order before reporting success.
 
 ## Install
 
-Run `npm install @inttegro/react-native@0.7.0` in a New Architecture app.
+Run `npm install @inttegro/react-native@0.7.1` in a New Architecture app.
 Rebuild the app after configuring the native dependencies.
 
 ### iOS
@@ -22,15 +22,15 @@ Xcode and in `ios/Podfile`. Add the following line
 inside the app target in the Podfile, then run `pod install` in `ios`.
 
 ```ruby
-pod 'Inttegro', :git => 'https://github.com/inttegro/inttegro-sdk-ios.git', :tag => 'v0.5.0'
+pod 'Inttegro', :git => 'https://github.com/inttegro/inttegro-sdk-ios.git', :tag => 'v0.5.1'
 ```
 
 ### Android
 
 Use Android API 26 or later and compile against API 37. Extract the
-[signed native Maven repository](https://github.com/inttegro/inttegro-sdk-android/releases/download/v0.5.0/inttegro-android-0.5.0-maven.zip)
+[signed native Maven repository](https://github.com/inttegro/inttegro-sdk-android/releases/download/v0.5.1/inttegro-android-0.5.1-maven.zip)
 into `android/` so it contains `android/inttegro-maven/com/inttegro/`.
-Verify the download against the [release checksums](https://github.com/inttegro/inttegro-sdk-android/releases/download/v0.5.0/SHA256SUMS).
+Verify the download against the [release checksums](https://github.com/inttegro/inttegro-sdk-android/releases/download/v0.5.1/SHA256SUMS).
 
 Add the following to `android/build.gradle`. Keep Google and Maven Central enabled.
 
@@ -174,15 +174,16 @@ URLs, or raw error messages. `flowId` and `requestId` should not be used as
 metric labels. Subscribe before presenting the sheet so the first event is not
 missed.
 
-The native transport retries an idempotent Checkout mutation once when the
-server supplies a valid `Retry-After` delay. Transport-only request identifiers
+If Checkout returns `503` with a valid `Retry-After` delay, the native SDK
+retries an idempotent payment request or a credentials read once. Retrying
+a read never resubmits the payment. Transport-only request identifiers
 and retry timing remain in diagnostic telemetry; public lifecycle failures
 carry only a stable code, safe message, and recoverability flag.
 
 The package includes a Codegen-compatible TurboModule that delegates to the
 same native `Inttegro` artifacts used by the Flutter SDK. CocoaPods links the
 iOS artifact through `InttegroReactNative.podspec`, while Gradle resolves
-`com.inttegro:inttegro-android:0.5.0`.
+`com.inttegro:inttegro-android:0.5.1`.
 
 ## Native payment sheet preview
 

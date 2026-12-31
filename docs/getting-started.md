@@ -3,7 +3,7 @@
 Create and finalize an Order on your backend, hand its public ID to React
 Native, and present Inttegro's native payment sheet.
 
-Follow the [native installation steps](https://github.com/inttegro/inttegro-sdk-react-native/blob/v0.7.0/README.md#install) before building the app.
+Follow the [native installation steps](https://github.com/inttegro/inttegro-sdk-react-native/blob/v0.7.1/README.md#install) before building the app.
 
 ## Choose an entry point
 

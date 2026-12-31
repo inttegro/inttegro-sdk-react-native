@@ -264,11 +264,15 @@ describe('payment-sheet contract', () => {
       }),
     );
     assert.equal(payEvent.operation, 'checkout.pay');
-    const intent = { ...event, name: 'inttegro.request.prepared', operation: 'checkout.stripe_intent' };
-    assert.equal(decodePaymentSheetTelemetryEvent(JSON.stringify(intent)).operation, intent.operation);
-    assert.throws(
-      () => decodePaymentSheetTelemetryEvent(JSON.stringify({ ...intent, client_secret: 'private' })),
-      /invalid telemetry event/,
-    );
+    for (const operation of ['checkout.payment_credentials', 'checkout.stripe_intent']) {
+      const read = { ...event, name: 'inttegro.request.prepared', operation };
+      assert.equal(decodePaymentSheetTelemetryEvent(JSON.stringify(read)).operation, operation);
+      for (const field of ['client_secret', 'authentication_token', 'payment_credentials']) {
+        assert.throws(
+          () => decodePaymentSheetTelemetryEvent(JSON.stringify({ ...read, [field]: 'private' })),
+          /invalid telemetry event/,
+        );
+      }
+    }
   });
 });

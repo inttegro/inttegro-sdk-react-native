@@ -23,10 +23,12 @@ RCT_EXPORT_MODULE(Inttegro)
   return YES;
 }
 
-- (instancetype)init
+// React Native can construct module providers on a background queue.
+// Only create and access the Swift main-actor coordinator on the main queue.
+- (InttegroPaymentSheetCoordinator *)paymentSheetCoordinator
 {
-  self = [super init];
-  if (self) {
+  NSAssert([NSThread isMainThread], @"Payment sheet requires the main thread");
+  if (_coordinator == nil) {
     _coordinator = [[InttegroPaymentSheetCoordinator alloc] init];
     __weak InttegroModule *weakSelf = self;
     [_coordinator setLifecycleEventHandler:^(NSDictionary *event) {
@@ -58,7 +60,7 @@ RCT_EXPORT_MODULE(Inttegro)
       });
     }];
   }
-  return self;
+  return _coordinator;
 }
 
 - (void)initializePaymentSheet:(NSString *)configurationJson
@@ -80,7 +82,7 @@ RCT_EXPORT_MODULE(Inttegro)
   }
 
   dispatch_async(dispatch_get_main_queue(), ^{
-    [self->_coordinator
+    [[self paymentSheetCoordinator]
       initializePaymentSheet:(NSDictionary *)value
       completion:^(NSString *code, NSString *message) {
         if (code != nil) {
@@ -106,7 +108,7 @@ RCT_EXPORT_MODULE(Inttegro)
       return;
     }
 
-    [self->_coordinator
+    [[self paymentSheetCoordinator]
       presentPaymentSheetFrom:presentingViewController
       completion:^(NSDictionary *result, NSString *code, NSString *message) {
         if (code != nil) {

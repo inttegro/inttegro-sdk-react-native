@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 - 2026-12-31
+
+- Create the iOS payment coordinator on the main thread when checkout first needs it. Apps can use the default React Native startup sequence.
+- Use native iOS and Android 0.5.1. The Android sheet now supplies its own Material theme for card entry.
+- Accept `checkout.payment_credentials` diagnostic events and keep support for earlier native events.
+
 ## 0.7.0 - 2026-12-28
 
 - Use the iOS and Android 0.5.0 payment sheets.

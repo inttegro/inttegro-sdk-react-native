@@ -43,8 +43,8 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
           cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 https://github.com/inttegro/inttegro-sdk-android/releases/download/v0.5.0/inttegro-android-0.5.0-maven.zip -o native.zip
-          echo "a4091b41aa796ef1196842446f24f2849a170a76795c49a67db1194a6e8e83bb  native.zip" | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/inttegro/inttegro-sdk-android/releases/download/v0.5.1/inttegro-android-0.5.1-maven.zip -o native.zip
+          echo "44728bde5132b2c875bb39f7090cfc6fc51b8400e02d0d7cae80240d5e90c188  native.zip" | sha256sum -c -
       - name: Create app and install SDK
         run: |
           version="$(node -p "require('./package.json').version")"
@@ -111,14 +111,14 @@ jobs:
           sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/' ios/CheckoutDemo.xcodeproj/project.pbxproj
           sed -i '' "s/^platform :ios, .*/platform :ios, '16.0'/" ios/Podfile
           sed -i '' "/target 'CheckoutDemo' do/a\\
-            pod 'Inttegro', :git => 'https://github.com/inttegro/inttegro-sdk-ios.git', :tag => 'v0.5.0'
+            pod 'Inttegro', :git => 'https://github.com/inttegro/inttegro-sdk-ios.git', :tag => 'v0.5.1'
           " ios/Podfile
           (cd ios && pod install)
           xcodebuild -workspace ios/CheckoutDemo.xcworkspace -scheme CheckoutDemo -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build \
             ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
             -quiet build
-          grep -F 'Inttegro (0.5.0)' ios/Podfile.lock
-          grep -F 'v0.5.0' ios/Podfile.lock
+          grep -F 'Inttegro (0.5.1)' ios/Podfile.lock
+          grep -F 'v0.5.1' ios/Podfile.lock
           test -x "ios/build/Build/Products/Debug-iphonesimulator/CheckoutDemo.app/CheckoutDemo"
           find "ios/build/Build/Products/Debug-iphonesimulator/CheckoutDemo.app" -name 'Inttegro*.bundle' | grep Inttegro
